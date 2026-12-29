@@ -1,0 +1,14 @@
+{
+  "name": "voxel-beast-online",
+  "version": "1.0.0",
+  "description": "3D Voxel Online 4-Player Co-op Boss Raid & PvP Arena",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/multiplayer.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}
