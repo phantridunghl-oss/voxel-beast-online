@@ -5,7 +5,8 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node test/multiplayer.test.js"
+    "test": "node test/multiplayer.test.js",
+    "build:pages": "node scripts/build-pages.js"
   },
   "engines": {
     "node": ">=18.0.0"

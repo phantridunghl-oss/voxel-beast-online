@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Voxel Thần Thú Đại Chiến 4P — Co-op & PvP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="viewport" aria-label="Đấu trường 3D Voxel"></div>
+
+  <!-- Sảnh Tạo Phòng & Chọn Thú -->
+  <section id="lobby" aria-label="Sảnh chờ">
+    <div class="lobby-shell">
+      <header class="lobby-header">
+        <div class="brand-title">
+          <h1>Voxel Thần Thú 4P</h1>
+          <div class="brand-sub">Chọn 1 trong 11 loài • Lớn lên 4 giai đoạn • Co-op Đánh Boss &amp; PvP Tranh bá</div>
+        </div>
+        <div class="room-bar">
+          <input id="playerName" type="text" maxlength="16" value="Chiến binh" aria-label="Tên người chơi" placeholder="Tên của bạn">
+          <button id="createRoomBtn" class="sec" type="button">Tạo phòng</button>
+          <span class="room-badge" id="roomCodeBadge">PHÒNG: #----</span>
+          <input id="joinInput" type="text" maxlength="4" placeholder="Mã..." aria-label="Nhập mã phòng 4 ký tự">
+          <button id="joinRoomBtn" class="sec" type="button">Vào phòng</button>
+        </div>
+      </header>
+
+      <div id="lobbyError" class="lobby-error hidden" role="alert"></div>
+
+      <div class="lobby-grid">
+        <div>
+          <div class="sec-title">
+            <span>1. Chọn loài thần thú</span>
+            <span id="selectedBeastInfo" style="color:var(--acc);font-size:0.8rem">Godzilla</span>
+          </div>
+          <div class="role-filters" id="roleFilters" role="tablist" aria-label="Lọc vai trò">
+            <button type="button" class="filter-chip active" data-role="all">Tất cả (11)</button>
+            <button type="button" class="filter-chip" data-role="tank">Đỡ đòn</button>
+            <button type="button" class="filter-chip" data-role="bruiser">Đấu sĩ</button>
+            <button type="button" class="filter-chip" data-role="assassin">Sát thủ</button>
+            <button type="button" class="filter-chip" data-role="support">Hỗ trợ &amp; KC</button>
+          </div>
+          <div class="species-grid" id="speciesGrid"></div>
+        </div>
+
+        <div>
+          <div class="preview-box">
+            <div>
+              <div style="font-size:0.8rem;color:var(--muted)">Xem trước tiến hóa</div>
+              <div id="previewStageLabel" style="font-size:0.88rem;color:var(--acc);font-weight:700">Con non (0.55x)</div>
+            </div>
+            <div class="preview-stage-btns" id="previewStageBtns">
+              <button type="button" class="sec small active" data-stage="1">1</button>
+              <button type="button" class="sec small" data-stage="2">2</button>
+              <button type="button" class="sec small" data-stage="3">3</button>
+              <button type="button" class="sec small" data-stage="4">4</button>
+            </div>
+          </div>
+
+          <div class="cfg-panel">
+            <div class="sec-title"><span>2. Chế độ &amp; Bản đồ</span><span id="hostBadge" style="font-size:0.72rem;color:var(--acc)">Chủ phòng</span></div>
+            <div class="mode-tabs" id="modeTabs">
+              <button type="button" class="mode-btn sel" data-mode="coop">Co-op Boss</button>
+              <button type="button" class="mode-btn" data-mode="pvp_ffa">PvP FFA</button>
+              <button type="button" class="mode-btn" data-mode="pvp_2v2">PvP 2v2</button>
+            </div>
+            <div class="cfg-row">
+              <label for="mapSelect">Bản đồ:</label>
+              <select id="mapSelect"></select>
+            </div>
+            <div class="cfg-row" id="bossRow">
+              <label for="bossSelect">Boss Raid:</label>
+              <select id="bossSelect">
+                <option value="auto">Ngẫu nhiên (Burning Godzilla / Kraken)</option>
+                <option value="burning_godzilla">Burning Godzilla</option>
+                <option value="ancient_kraken">Kraken Cổ Đại</option>
+              </select>
+            </div>
+            <div class="cfg-desc" id="modeDesc"></div>
+          </div>
+
+          <div class="sec-title"><span>3. Đội hình 4 vị trí (AI thông minh)</span></div>
+          <div class="slots-list" id="slotList"></div>
+        </div>
+      </div>
+
+      <footer class="lobby-foot">
+        <div class="controls-hint">
+          Di chuyển: <strong>WASD / Phím mũi tên</strong> hoặc chạm đất • Xoay camera: kéo chuột • Chiêu: <strong>1 / 2 / 3</strong> • Ping nhanh: <strong>G</strong>
+        </div>
+        <button id="startBtn" type="button">Bắt đầu trận đấu!</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- HUD Trong Trận -->
+  <div id="hud" class="hidden">
+    <div id="damageLabels"></div>
+    <div id="inkOverlay"></div>
+
+    <div class="party-panel" id="partyHud"></div>
+
+    <div class="obj-panel">
+      <div class="obj-title" id="objTitle">Đợt 1: Săn quái &amp; Thu tinh thể</div>
+      <div class="obj-sub" id="objSub">Mục tiêu: 0 / 10</div>
+      <div class="env-pill" id="envPill">Ban ngày</div>
+      <div id="bossBarWrap" class="hidden">
+        <div class="bar-bg"><div class="bar-fill bar-boss" id="bossHp" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="hud-btns">
+        <button class="sec small" id="muteBtn" type="button">Âm: Bật</button>
+        <button class="sec small" id="backLobbyBtn" type="button">Về sảnh</button>
+      </div>
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="160" height="160" aria-label="Bản đồ nhỏ"></canvas>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="reviveBanner" class="hidden">Đứng gần đồng đội gục ngã để cứu (3 giây)...</div>
+
+    <div id="touchJoy" aria-label="Cần điều khiển di chuyển">
+      <div id="touchKnob"></div>
+    </div>
+
+    <div class="bottom-bar">
+      <div id="pingMenu" class="hidden" role="menu" aria-label="Tín hiệu chiến thuật">
+        <button type="button" class="small" style="background:#ff5947;color:#fff" data-ping="boss">Tập trung Boss!</button>
+        <button type="button" class="small" style="background:#ffcf38;color:#111" data-ping="help">Cứu tôi!</button>
+        <button type="button" class="small" style="background:#4cd8ff;color:#111" data-ping="mine">Ăn mỏ này!</button>
+        <button type="button" class="small" style="background:#b87aff;color:#fff" data-ping="retreat">Rút lui!</button>
+      </div>
+      <div class="skill-bar" id="skillBar"></div>
+    </div>
+  </div>
+
+  <!-- Bảng tổng kết trận đấu (MVP & Stats) -->
+  <div id="endModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="end-card">
+      <h2 id="endTitle">Chiến thắng!</h2>
+      <div class="end-sub" id="endSub">Đội đã hạ gục Boss Raid!</div>
+      <div class="mvp-banner" id="mvpBanner">MVP: Chiến binh</div>
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th>Người chơi</th>
+            <th>Loài &amp; Cấp</th>
+            <th>Sát thương</th>
+            <th>Công trình</th>
+            <th>Hạ gục</th>
+            <th>Cứu</th>
+          </tr>
+        </thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+      <div class="end-actions">
+        <button type="button" id="replayBtn">Đấu tiếp</button>
+        <button type="button" class="sec" id="endLobbyBtn">Về sảnh</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/localServer.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/voxelBuilder.js"></script>
+  <script src="js/models/kaijuPack.js"></script>
+  <script src="js/models/mythicPack.js"></script>
+  <script src="js/models/predatorPack.js"></script>
+  <script src="js/models/animator.js"></script>
+  <script src="js/models/index.js"></script>
+  <script src="js/mapRenderer.js"></script>
+  <script src="js/minimap.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

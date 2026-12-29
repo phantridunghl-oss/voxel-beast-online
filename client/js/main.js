@@ -785,15 +785,20 @@
     knob.style.transform = 'translate(0, 0)';
   });
 
-  // Load config & populate map dropdown
-  fetch('/api/config').then((r) => r.json()).then((cfg) => {
+  // Load config & populate map dropdown (supports standalone static build & live server)
+  function initConfig(cfg) {
     gameConfig = cfg;
     const mapSelect = document.getElementById('mapSelect');
     mapSelect.innerHTML = cfg.MAP_LIST.map((m) => `<option value="${m.id}">${m.name}</option>`).join('');
     renderSpeciesGrid();
     updatePreviewModel();
     if (roomState) renderLobbyState();
-  }).catch((err) => console.error('Failed to load config:', err));
+  }
+  if (window.__LOCAL_CONFIG__) {
+    initConfig(window.__LOCAL_CONFIG__);
+  } else {
+    fetch('/api/config').then((r) => r.json()).then(initConfig).catch((err) => console.error('Failed to load config:', err));
+  }
 
   // === Main 60 FPS Render Loop ===
   const minimapCanvas = document.getElementById('minimap');
