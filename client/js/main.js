@@ -101,7 +101,14 @@
     dom.textContent = text;
     dom.style.color = color || '#fff';
     document.getElementById('damageLabels').appendChild(dom);
-    floatingLabels.push({ dom, x, y: 12, z, life: 1.05, maxLife: 1.05 });
+    floatingLabels.push({
+      dom,
+      x: x + (Math.random() - 0.5) * 9,
+      y: 12 + Math.random() * 5,
+      z: z + (Math.random() - 0.5) * 5,
+      life: 1.05,
+      maxLife: 1.05
+    });
     if (floatingLabels.length > 26) {
       const old = floatingLabels.shift();
       old.dom.remove();

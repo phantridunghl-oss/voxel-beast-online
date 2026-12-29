@@ -74,7 +74,7 @@
       const sh = createPart(th, 0, 7, 0, ({ box }) => { b(box, -3, 2, 3, 7, 3, 5, B); b(box, -3, 1, 2, 4, 3, 5, D); });
       const ft = createPart(sh, 0, 2, 0, ({ box }) => {
         b(box, -3, 4, 0, 2, 3, 6, B);
-        b(box, 5, 5, 0, 0, 3, 3, W); b(box, 5, 5, 0, 4, 4, 4, W); b(box, 5, 5, 0, 6, 6, 6, W);
+        b(box, 5, 5, 0, 0, 3, 3, W); b(box, 5, 5, 0, 0, 4, 4, W); b(box, 5, 5, 0, 0, 6, 6, W);
       });
       legs.push([th, sh, ft]);
 
